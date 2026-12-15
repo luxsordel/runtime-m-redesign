@@ -14,6 +14,7 @@
   const count = index => [index + 1, samples.length].map(n => String(n).padStart(2, '0')).join(' / ');
   let index = 0;
   let page = 0;
+  let galleryOrigin = null;
   let startX;
 
   for (const key of ['angle', 'shot']) {
@@ -120,6 +121,7 @@
 
   all('[data-select]').forEach(el => el.addEventListener('click', () => select(Number(el.dataset.select))));
   all('[data-zoom]').forEach(el => el.addEventListener('click', () => {
+    galleryOrigin = el.classList.contains('work') ? el : null;
     box.showModal();
     select(Number(el.dataset.zoom));
   }));
@@ -149,6 +151,12 @@
     cards.forEach((card, i) => { card.hidden = Math.floor(i / size) !== page; });
   }
   all('[data-gallery]').forEach(el => el.addEventListener('click', () => showCards(Number(el.dataset.gallery))));
-  narrow.addEventListener('change', () => { page = 0; showCards(0); });
+  narrow.addEventListener('change', () => {
+    if (!cards.length) return;
+    const anchor = box.open && galleryOrigin ? galleryOrigin :
+      cards.includes(document.activeElement) ? document.activeElement : cards.find(card => !card.hidden);
+    page = Math.floor(Math.max(0, cards.indexOf(anchor)) / (narrow.matches ? 1 : 3));
+    showCards(0);
+  });
   showCards(0);
 })();

@@ -1,5 +1,5 @@
 import { blueprint } from './blueprint.mjs';
-import { variants } from './variants.mjs';
+import { proposals } from './variants.mjs';
 
 const safe = value => String(value).replace(/[&<>"']/g, ch => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -127,16 +127,25 @@ function lightHero(d) {
   </div>`;
 }
 
-function services(d, dark) {
+function services(d, dark, compact = false) {
+  const symbols = [
+    'M5 3h14v5H5zM8 8v4l4 4 4-4V8M3 16v5h18v-5M10 19h4',
+    'm12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M8 5l9 5',
+    'M14 4a6 6 0 0 0-7 8L2 17l5 5 5-5a6 6 0 0 0 8-7l-4 4-5-5z',
+    'M4 3v18h16M8 15l4-4 3 3 6-7m-6 0h6v6'
+  ];
   const items = d.services.map((service,i)=>`<article class="service">
       ${dark ? image(d,service.photo,'','(max-width: 600px) 90vw, 25vw','service-photo') : ''}
       <h3><button type="button" data-service="${i}" aria-expanded="false" aria-controls="operation-${i}">
-        <span class="ordinal">${number(i)}</span><span>${safe(service.title)}</span>
+        ${compact ? `<svg class="operation-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="${symbols[i]}"/></svg>` :
+          `<span class="ordinal">${number(i)}</span>`}<span>${compact && i === 3 ? 'Услуги партнёров' : safe(service.title)}</span>
         <span class="reveal">${icon('plus')}</span>
       </button></h3>
       <div id="operation-${i}" class="description" hidden>
         <p>${safe(service.text)}</p>
-        <button class="text-button" type="button" data-request>Отправить запрос ${icon('diagonal')}</button>
+        ${compact && i === 0 ? '<p class="selection-help">Не знаете, какой способ обработки выбрать? Приложите к письму чертёж в PDF и задайте вопрос о выборе технологии.</p>' : ''}
+        <button class="text-button" type="button" data-request>${compact ? 'Запросить расчёт' : 'Отправить запрос'} ${icon('diagonal')}</button>
       </div>
     </article>`).join('');
   return `<section id="services" class="services section"><div class="wrap">
@@ -145,9 +154,9 @@ function services(d, dark) {
   </div></section>`;
 }
 
-function gallery(d) {
+function gallery(d, compact = false) {
   return `<section id="portfolio" class="section gallery"><div class="wrap">
-    <div class="section-title"><h2>${safe(d.productHeading)}</h2>
+    <div class="section-title"><h2>${compact ? 'Примеры работ' : safe(d.productHeading)}</h2>
       <div class="arrows">
         <button type="button" data-gallery="-1" aria-label="Предыдущие работы">${icon('prev')}</button>
         <button type="button" data-gallery="1" aria-label="Следующие работы">${icon('next')}</button>
@@ -158,6 +167,7 @@ function gallery(d) {
         ${image(d,p.photo,p.alt,'(max-width: 600px) 85vw, 32vw')}
         <span>${safe(p.label)} ${icon('expand')}</span></button>`).join('')}
     </div>
+    ${compact ? `<button type="button" class="text-button gallery-request" data-request>Запросить расчёт ${icon('diagonal')}</button>` : ''}
   </div></section>`;
 }
 
@@ -180,10 +190,10 @@ function contactInfo(d) {
   </div>`;
 }
 
-function footer(d) {
+function footer(d, compact) {
   return `<footer id="contacts">
     <div class="wrap">
-      <div class="contact-block"><h2>Контакты</h2>${contactInfo(d)}${primary()}</div>
+      <div class="contact-block"><h2>Контакты</h2>${contactInfo(d)}${primary(compact ? 'Запросить расчёт' : undefined)}</div>
       <div class="footer-line">
         <span>© ${safe(d.legal)} · ${safe(d.city)}</span>
         <a href="index.html">Сравнить варианты</a>
@@ -193,12 +203,12 @@ function footer(d) {
   </footer>`;
 }
 
-function dialogs(d) {
+function dialogs(d, compact) {
   const close = `<button class="dismiss" type="button" aria-label="Закрыть" data-close>${icon('close')}</button>`;
   return `<dialog class="request" aria-labelledby="request-title">
     ${close}
-    <h2 id="request-title">Отправить запрос</h2>
-    <p>${safe(d.request)}</p>
+    <h2 id="request-title">${compact ? 'Как запросить расчёт' : 'Отправить запрос'}</h2>
+    <p>${compact ? 'Отправьте чертёж на почту по ссылке ниже. Если есть 3D-модель, приложите её к письму.' : safe(d.request)}</p>
     <p class="file-note">${safe(d.file)}</p>
     ${contactInfo(d)}
     <button class="copy" type="button" data-copy="${safe(d.email)}">${icon('copy')} Скопировать почту</button>
@@ -225,7 +235,8 @@ function wordmark(d, concept) {
   const marks = {
     studio: 'M1 34 15 3h8L9 34zm12 0L27 3h10L23 34zm17-12 8 12H27l-2-4z',
     poster: 'M0 0h36v36H0zM8 28h6v-8h8l6-6V8H8z',
-    plan: 'M18 0 35 9.5V28L18 37 1 28V9.5zm0 6L7 12l11 6 11-6zm-12 11v8l9 5v-8zm24 0-9 5v8l9-5z'
+    plan: 'M18 0 35 9.5V28L18 37 1 28V9.5zm0 6L7 12l11 6 11-6zm-12 11v8l9 5v-8zm24 0-9 5v8l9-5z',
+    precision: 'M2 3h23a11 11 0 0 1 3 21l9 11H26L12 17h13a3 3 0 0 0 0-6H2zm0 12 8 10v10H2z'
   };
   return `<span class="wordmark"><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true">
     <path d="${marks[concept]}" fill-rule="evenodd" fill="currentColor"/></svg>${safe(d.brand)}</span>`;
@@ -308,10 +319,28 @@ function plan(d) {
   </section>`;
 }
 
+function precision(d) {
+  return `<section class="machining" aria-label="Производство">
+    <div class="wrap bench">
+      <div class="intro">
+        ${location(d)}
+        <h1>Изготовление деталей<br>по вашим чертежам</h1>
+        <p class="lead">Фрезерная и токарная обработка металлов и полимеров на станках с ЧПУ.</p>
+        <div class="actions">${primary('Запросить расчёт')}<a class="inline-link" href="#portfolio">Примеры работ ${icon('down')}</a></div>
+      </div>
+      <figure class="process">
+        ${image(d,'cutting','Обработка металлической заготовки фрезой','(max-width: 720px) 100vw, 560px','',true)}
+        <figcaption>Фрезерная обработка</figcaption>
+      </figure>
+    </div>
+  </section>
+  <div class="wrap capabilities">${services(d,false,true)}${gallery(d,true)}</div>`;
+}
+
 export function homepage(d, variant) {
   const dark = variant === 'a';
-  const { letter, concept } = variants[variant];
-  const hero = { a:darkHero, b:lightHero, c:studio, d:poster, e:plan }[variant];
+  const { letter, concept } = proposals[variant];
+  const hero = { a:darkHero, b:lightHero, c:studio, d:poster, e:plan, f:precision }[variant];
   const font = dark ? 'manrope' : 'inter';
   return `<!doctype html>
 <html lang="ru">
@@ -332,12 +361,12 @@ export function homepage(d, variant) {
   <main id="main" tabindex="-1">
     ${hero(d)}
     ${variant === 'd' ? gallery(d) : ''}
-    ${services(d,dark || variant === 'e')}
+    ${variant === 'f' ? '' : services(d,dark || variant === 'e')}
     ${['a','c','e'].includes(variant) ? gallery(d) : ''}
     ${about(d,concept)}
   </main>
-  ${footer(d)}
-  ${dialogs(d)}
+  ${footer(d,variant === 'f')}
+  ${dialogs(d,variant === 'f')}
 </body>
 </html>
 `;

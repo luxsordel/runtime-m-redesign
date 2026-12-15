@@ -5,3 +5,6 @@ export const variants = {
   d: { letter: 'Г', concept: 'poster', name: 'Промышленный плакат', summary: 'Крупный шрифт, макрофото и красный акцент' },
   e: { letter: 'Д', concept: 'plan', name: 'Чертёж', summary: 'Сборка корпуса на интерактивном чертеже' }
 };
+
+// Keep the first presentation intact. The new proposal opens separately.
+export const proposals = { ...variants, f: { letter: 'Е', concept: 'precision' } };

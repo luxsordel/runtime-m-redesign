@@ -52,3 +52,14 @@ const viewer = (await readFile('preview/viewer.html', 'utf8'))
 const notice = '<pre hidden>' + credits.replaceAll('&', '&amp;').replaceAll('<', '&lt;') + '</pre>';
 await writeFile(root + 'compare.html', shell.replace('</body>', () => viewer + notice + '\n</body>'));
 console.log('Offline comparison ready.');
+
+const standalone = (await read('f.html'))
+  .replace(/<link rel="preload"[^>]+>/, '')
+  .replace('<link rel="stylesheet" href="styles.css">', () => '<style>' + css + '</style>')
+  .replace('<script src="ui.js" defer></script>', '')
+  .replace(/\s+srcset="[^"]+" sizes="[^"]+"/g, '')
+  .replace(/src="(media\/[^"]+)"/g, (_, file) => 'src="' + inline(file) + '"')
+  .replace('<a href="index.html">Сравнить варианты</a>', '')
+  .replace('</body>', () => '<script>' + interactive + '</script>' + notice + '</body>');
+await writeFile(root + 'precision.html', standalone);
+console.log('Standalone proposal ready.');

@@ -1,6 +1,6 @@
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { homepage } from '../preview/layout.mjs';
-import { variants } from '../preview/variants.mjs';
+import { proposals, variants } from '../preview/variants.mjs';
 
 const source = '.local/preview-source';
 const target = '.local/preview';
@@ -20,7 +20,7 @@ for (const [key, image] of Object.entries(data.media)) {
 }
 for (const file of media) await copyFile(source + '/media/' + file, target + '/media/' + file);
 await copyFile('preview/ui.js', target + '/ui.js');
-const css = await Promise.all(['styles','concepts'].map(name => readFile('preview/'+name+'.css','utf8')));
+const css = await Promise.all(['styles','concepts','precision'].map(name => readFile('preview/'+name+'.css','utf8')));
 await writeFile(target + '/styles.css', css.join('\n'));
 const index = await readFile('preview/index.html', 'utf8');
 const cards = Object.entries(variants).map(([key,v]) => `
@@ -29,7 +29,7 @@ const cards = Object.entries(variants).map(([key,v]) => `
     <div><h2><b>${v.letter}</b> ${v.name}</h2><p>${v.summary}</p></div>
   </a>`).join('');
 await writeFile(target + '/index.html', index.replace('<!-- choices -->', cards));
-for (const variant of Object.keys(variants)) {
+for (const variant of Object.keys(proposals)) {
   await writeFile(`${target}/${variant}.html`, homepage(data, variant));
 }
 console.log('Built local homepages in', target);

@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
 import { checkAccessibility, isolatedPage, launch, revealImages } from './browser.mjs';
 import { servePreview } from './preview-server.mjs';
-import { variants } from '../preview/variants.mjs';
+import { proposals } from '../preview/variants.mjs';
 
 const shots = 'docs/screenshots/after';
 await mkdir(shots, { recursive: true });
@@ -119,7 +119,7 @@ async function inspect(variant, width) {
 }
 
 try {
-  for (const variant of Object.keys(variants)) {
+  for (const variant of Object.keys(proposals)) {
     for (const width of [1440,390]) await inspect(variant, width);
   }
 } finally {
