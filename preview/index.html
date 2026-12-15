@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Два варианта главной</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { background: #eaf0f6; }
+    main { padding-block: clamp(40px,6vw,90px); }
+    h1 { font-size: clamp(34px,4vw,60px); margin-block: 16px 40px; }
+    .choices { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 28px; }
+    .choice { background: white; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+    .choice img { width: 100%; aspect-ratio: 1.9; object-fit: cover; object-position: center top; }
+    .choice:focus-visible { outline-offset: 6px; }
+    .choice h2 { font-size: clamp(24px, 2.2vw, 36px); letter-spacing: -.04em; }
+    .caption { padding: clamp(20px,2.4vw,38px); display: grid; gap: 18px; flex-grow: 1; grid-template-rows: auto 1fr auto; }
+    .caption p, .notes { color: #41576b; line-height: 1.6; max-width: 62ch; }
+    .caption strong { color: #0053c3; }
+    .choice:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+    .notes { margin-top: 37px; max-width: 86ch; }
+    .notes p { margin-block: 12px; }
+    .notes a { color: #003e99; text-decoration: underline; text-underline-offset: 3px; }
+    @media (max-width:780px) { .choices { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <p class="eyebrow">Локальный просмотр · Декабрь 2026</p>
+    <h1>Два варианта главной</h1>
+    <div class="choices">
+      <a class="choice" href="a.html">
+        <img src="covers/a.webp" alt="" width="1440" height="900">
+        <div class="caption">
+          <h2>А · Производство</h2>
+          <p>Показываем процесс обработки. Ниже можно раскрыть описание каждой услуги и посмотреть примеры деталей крупным планом.</p>
+          <strong>Открыть вариант А ↗</strong>
+        </div>
+      </a>
+      <a class="choice" href="b.html">
+        <img src="covers/b.webp" alt="" width="1440" height="900">
+        <div class="caption">
+          <h2>Б · Каталог деталей</h2>
+          <p>Начинаем с готового изделия. Листайте фотографии стрелками или выберите миниатюру, чтобы рассмотреть интересующую деталь.</p>
+          <strong>Открыть вариант Б ↗</strong>
+        </div>
+      </a>
+    </div>
+    <div class="notes">
+      <p>Посмотреть на телефоне — <a href="covers/a-mobile.webp">А · Производство</a> или <a href="covers/b-mobile.webp">Б · Каталог деталей</a>.</p>
+      <p>Подписи к фотографиям предварительные. Отправка заявок отключена. Вернуться сюда можно по ссылке внизу каждой страницы.</p>
+    </div>
+  </main>
+</body>
+</html>
