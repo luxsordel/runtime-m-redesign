@@ -9,6 +9,18 @@ permissions:
   contents: read
 
 jobs:
+  project:
+    name: Project checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: node --test scripts/*.test.mjs
+      - run: node scripts/guard.mjs
+      - run: git diff --check HEAD^ HEAD
+        if: github.event_name == 'pull_request'
+
   compose:
     name: Docker Compose config
     runs-on: ubuntu-latest
@@ -28,9 +40,7 @@ jobs:
           tools: none
       - name: php -l
         run: |
-          files=$(find wp-content -name '*.php' -not -path '*/vendor/*')
-          [ -z "$files" ] && { echo "no PHP files"; exit 0; }
-          echo "$files" | xargs -n1 php -l
+          git ls-files -z -- 'wp-content/*.php' | xargs -0 -r -n1 php -l
 
   json:
     name: JSON validity
