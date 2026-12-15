@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
 import { checkAccessibility, isolatedPage, launch, revealImages } from './browser.mjs';
 import { servePreview } from './preview-server.mjs';
+import { variants } from '../preview/variants.mjs';
 
 const shots = 'docs/screenshots/after';
 await mkdir(shots, { recursive: true });
@@ -70,6 +71,26 @@ async function inspect(variant, width) {
       assert.equal(await page.locator('.description:visible').count(), 1);
       await page.keyboard.press('Space');
     }
+    if (variant === 'c' || variant === 'd') {
+      const key = variant === 'c' ? 'angle' : 'shot';
+      for (const button of await page.locator('[data-' + key + ']').all()) {
+        await button.click();
+        const view = await button.getAttribute('data-' + key);
+        assert.equal(await button.getAttribute('aria-pressed'), 'true');
+        const active = page.locator('[data-' + key + '-view]:visible');
+        assert.equal(await active.getAttribute('data-' + key + '-view'), view);
+        await active.locator('img').evaluate(img => img.decode());
+      }
+    }
+    if (variant === 'e') {
+      const button = page.locator('[data-assemble]');
+      await button.click();
+      await page.locator('.assembled').waitFor();
+      assert.equal(await page.locator('.lid').evaluate(el => getComputedStyle(el).transform), 'matrix(1, 0, 0, 1, 0, 193)');
+      await page.locator('.blueprint').screenshot({path:output + '-assembled.png'});
+      await button.click();
+      assert.equal(await page.locator('.assembled').count(), 0);
+    }
     if (variant === 'b') {
       await page.locator('[data-select="2"]').click();
       assert.equal(await page.locator('.sheet-image').getAttribute('data-zoom'), '2');
@@ -98,7 +119,7 @@ async function inspect(variant, width) {
 }
 
 try {
-  for (const variant of ['a','b']) {
+  for (const variant of Object.keys(variants)) {
     for (const width of [1440,390]) await inspect(variant, width);
   }
 } finally {

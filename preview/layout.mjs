@@ -1,3 +1,6 @@
+import { blueprint } from './blueprint.mjs';
+import { variants } from './variants.mjs';
+
 const safe = value => String(value).replace(/[&<>"']/g, ch => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[ch]);
@@ -35,10 +38,11 @@ function primary(label = 'Отправить запрос') {
   return `<button type="button" class="action" data-request>${label} ${icon('diagonal')}</button>`;
 }
 
-function header(d, dark) {
-  const logo = image(d, dark ? 'logo-night' : 'logo-day', d.brand, '140px', 'brand', true);
+function header(d, dark, concept) {
+  const logo = concept ? wordmark(d, concept) :
+    image(d, dark ? 'logo-night' : 'logo-day', d.brand, '140px', 'brand', true);
   const links = [['services','Услуги'], ['portfolio','Портфолио'], ['about','О компании'], ['contacts','Контакты']];
-  if (!dark) [links[0], links[1]] = [links[1], links[0]];
+  if (!dark && !concept) [links[0], links[1]] = [links[1], links[0]];
   return `<a class="skip" href="#main">К содержанию</a>
     <header class="masthead" id="top">
       <div class="wrap head-row">
@@ -53,7 +57,7 @@ function header(d, dark) {
           <a class="header-phone" href="tel:${d.phones[0].replace(/[^\d+]/g,'')}">
             ${icon('phone')}<span>${safe(d.phones[0])}</span>
           </a>
-          ${dark ? '' : primary('Связаться')}
+          ${dark || concept ? '' : primary('Связаться')}
         </div>
       </div>
     </header>`;
@@ -157,9 +161,11 @@ function gallery(d) {
   </div></section>`;
 }
 
-function about(d) {
+function about(d, concept) {
+  const visual = concept === 'poster' ? `<div class="year">${safe(d.since)}</div>` :
+    `<div class="workshop">${image(d,'tools','Фрезы и оснастка для обработки деталей','(max-width: 760px) 95vw, 45vw')}</div>`;
   return `<section class="wrap section about" id="about">
-    <div class="workshop">${image(d,'tools','Фрезы и оснастка для обработки деталей','(max-width: 760px) 95vw, 45vw')}</div>
+    ${visual}
     <div class="story">
       <h2>${safe(d.aboutHeading)}</h2>
       <p>${safe(d.about)}</p><p>${safe(d.projects)}</p>
@@ -215,8 +221,97 @@ function dialogs(d) {
   </template>`;
 }
 
+function wordmark(d, concept) {
+  const marks = {
+    studio: 'M1 34 15 3h8L9 34zm12 0L27 3h10L23 34zm17-12 8 12H27l-2-4z',
+    poster: 'M0 0h36v36H0zM8 28h6v-8h8l6-6V8H8z',
+    plan: 'M18 0 35 9.5V28L18 37 1 28V9.5zm0 6L7 12l11 6 11-6zm-12 11v8l9 5v-8zm24 0-9 5v8l9-5z'
+  };
+  return `<span class="wordmark"><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true">
+    <path d="${marks[concept]}" fill-rule="evenodd" fill="currentColor"/></svg>${safe(d.brand)}</span>`;
+}
+
+function studio(d) {
+  const angles = ['В перспективе', 'Сверху', 'Сбоку'];
+  return `<section class="showroom" aria-label="Обработка на станках с ЧПУ">
+    <div class="wrap studio-layout">
+      <div class="intro">
+        <p class="tech"><i></i>${safe(d.city)} &nbsp; / &nbsp; ${safe(d.since)}</p>
+        <h1>Точная<br>обработка<br>металла<span>.</span></h1>
+        <p class="lead">Фрезерные и токарные работы<br>на станках с ЧПУ под заказ</p>
+        <div class="actions">${primary('Запросить расчёт')}<a class="inline-link" href="#portfolio">Наши работы ${icon('down')}</a></div>
+      </div>
+      <figure class="turntable">
+        <div class="render">
+          ${angles.map((name,i)=>`<div data-angle-view="${i}" ${i ? 'hidden' : ''}>
+            ${image(d,'studio-'+i,'Студийная модель фланца. '+name,'(max-width: 720px) 95vw, 55vw','',!i)}
+          </div>`).join('')}
+        </div>
+        <figcaption><span class="tech">Фланец <span>/ 3D-модель</span></span>
+          <div class="angle-picks" role="group" aria-label="Ракурс модели">
+            ${angles.map((name,i)=>`<button type="button" data-angle="${i}" aria-pressed="${!i}" aria-label="${name}" title="${name}">
+              <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                ${['<path d="M14 2 25 8v12l-11 6L3 20V8zM3 8l11 6 11-6M14 14v12"/>',
+                  '<circle cx="14" cy="14" r="10"/><circle cx="14" cy="14" r="5"/>',
+                  '<path d="M3 12h22v8H3zM8 12V8h12v4M3 17h22"/>'][i]}
+              </svg></button>`).join('')}
+          </div>
+        </figcaption>
+      </figure>
+    </div>
+  </section>`;
+}
+
+function poster(d) {
+  const slides = [['tools','Фрезы и оснастка'],['cutting','Обработка заготовки']];
+  return `<section class="wrap poster-layout" aria-label="Производство">
+    <div class="folio tech"><span>${safe(d.city)} · ${safe(d.since)}</span><a href="#portfolio">Портфолио ${icon('diagonal')}</a></div>
+    <h1>Металлообработка</h1>
+    <div class="press">
+      <figure class="film">
+        ${slides.map(([key,label],i)=>`<div data-shot-view="${i}" ${i?'hidden':''}>
+          ${image(d,key,label,'(max-width: 720px) 95vw, 64vw','',!i)}
+        </div>`).join('')}
+        <figcaption class="tech">
+          ${slides.map(([,label],i)=>`<button type="button" data-shot="${i}" aria-label="${number(i)} · ${label}" aria-pressed="${!i}">${number(i)}</button>`).join('')}
+        </figcaption>
+      </figure>
+      <div class="intro">
+        <svg class="slashes" viewBox="0 0 98 32" width="98" height="32" fill="currentColor" aria-hidden="true">
+          <path d="M0 32 19 0h20L20 32zm29 0L48 0h20L49 32zm29 0L77 0h20L78 32z"/></svg>
+        <h2>На станках<br>с ЧПУ</h2>
+        <p class="lead">Фрезерная и токарная обработка.<br>Изготовление деталей на заказ.</p>
+        ${primary('Отправить чертёж')}
+      </div>
+    </div>
+  </section>`;
+}
+
+function plan(d) {
+  return `<section class="drafting" aria-label="Изготовление деталей">
+    <div class="plan-content wrap">
+      <div class="intro">
+        <p class="tech">${safe(d.city)} &nbsp; / &nbsp; ${safe(d.since)}</p>
+        <h1>Детали <br>по вашим<br><span>чертежам</span></h1>
+        <p class="lead">Металлообработка на станках с ЧПУ и инжиниринговые услуги</p>
+        ${primary('Обсудить заказ')}
+        <a class="inline-link" href="#portfolio">Посмотреть работы ${icon('down')}</a>
+      </div>
+      <figure class="blueprint">
+        <figcaption class="tech"><span>Фрезерованный корпус</span><span>Иллюстрация &nbsp; / &nbsp; 01</span></figcaption>
+        <div class="diagram">${blueprint()}</div>
+        <div class="plan-controls"><span class="axis tech" aria-hidden="true">X &nbsp; Y &nbsp; Z</span>
+          <button type="button" data-assemble>${icon('plus')} <span>Собрать узел</span></button>
+        </div>
+      </figure>
+    </div>
+  </section>`;
+}
+
 export function homepage(d, variant) {
   const dark = variant === 'a';
+  const { letter, concept } = variants[variant];
+  const hero = { a:darkHero, b:lightHero, c:studio, d:poster, e:plan }[variant];
   const font = dark ? 'manrope' : 'inter';
   return `<!doctype html>
 <html lang="ru">
@@ -226,19 +321,20 @@ export function homepage(d, variant) {
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light">
-  <title>${safe(d.headline)} — ${safe(d.brand)} · ${dark?'А':'Б'}</title>
+  <title>${safe(d.headline)} — ${safe(d.brand)} · ${letter}</title>
   <link rel="icon" href="data:,">
   <link rel="preload" href="media/${font}.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script src="ui.js" defer></script>
 </head>
-<body class="${dark?'night':'day'}">
-  ${header(d,dark)}
+<body class="${concept ? 'concept '+concept : dark?'night':'day'}">
+  ${header(d,dark,concept)}
   <main id="main" tabindex="-1">
-    ${dark ? darkHero(d) : lightHero(d)}
-    ${services(d,dark)}
-    ${dark ? gallery(d) : ''}
-    ${about(d)}
+    ${hero(d)}
+    ${variant === 'd' ? gallery(d) : ''}
+    ${services(d,dark || variant === 'e')}
+    ${['a','c','e'].includes(variant) ? gallery(d) : ''}
+    ${about(d,concept)}
   </main>
   ${footer(d)}
   ${dialogs(d)}

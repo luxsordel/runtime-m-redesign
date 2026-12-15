@@ -16,6 +16,19 @@
   let page = 0;
   let startX;
 
+  for (const key of ['angle', 'shot']) {
+    const buttons = all('[data-' + key + ']');
+    const views = all('[data-' + key + '-view]');
+    buttons.forEach((button, i) => button.addEventListener('click', () => {
+      buttons.forEach((other, j) => other.setAttribute('aria-pressed', String(i === j)));
+      views.forEach((view, j) => { view.hidden = i !== j; });
+    }));
+  }
+  one('[data-assemble]')?.addEventListener('click', event => {
+    const assembled = one('.blueprint').classList.toggle('assembled');
+    one('span', event.currentTarget).textContent = assembled ? 'Разобрать узел' : 'Собрать узел';
+  });
+
   function setMenu(expanded) {
     menu.setAttribute('aria-expanded', String(expanded));
     menu.setAttribute('aria-label', expanded ? 'Закрыть меню' : 'Открыть меню');
