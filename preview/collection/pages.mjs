@@ -149,9 +149,9 @@ function composition(d,n) {
         </figure></div><div class="bound combo">${work}</div>`;
   }
 }
-function end(d,n) {
+function end(d,n,includeArchive=true) {
   const close=`<button class="close" aria-label="Закрыть" data-close>${icon('close')}</button>`;
-  return `${archive(d)}<section class="bound story" id="about">
+  return `${includeArchive?archive(d):''}<section class="bound story" id="about">
       <div><h2>О компании</h2><p>${esc(d.about)}</p></div>
       <div class="equipment"><h2>Оборудование</h2><dl>${d.machines.map(([task,model])=>
         `<div><dt>${esc(task)}</dt><dd>${esc(model)}</dd></div>`).join('')}</dl></div>
@@ -179,3 +179,5 @@ export function page(d,n) {
     <body class="v${n}">${header(d,n)}<main id="main">${composition(d,n)}${end(d,n)}
     <script>/* events */</script></body></html>`;
 }
+
+export { esc, img, request, jump, header, address, services, portfolio, archive, end, turntable };

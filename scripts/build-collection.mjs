@@ -2,9 +2,12 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { Script } from 'node:vm';
-import { designs, num, page } from '../preview/collection/pages.mjs';
+import { num } from '../preview/collection/pages.mjs';
 
-const root = '.local/collection';
+const studio=process.argv.includes('--studio');
+const set=studio?'studio':'collection';
+const {designs,page}=await import('../preview/'+set+'/pages.mjs');
+const root = '.local/'+set;
 const source = '.local/preview-source';
 const code = 'preview/collection';
 const read = file=>readFile(file,'utf8');
@@ -31,8 +34,9 @@ const credits = (await read('wp-content/themes/twentytwentyfive/readme.txt')).sp
   .filter(line=>/^(Manrope|Fira Code|Fira Sans|Literata|Roboto Slab) Font/m.test(line)).join('\n\n');
 const escape = s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const notice = '<pre hidden>'+escape(credits+'\n'+license)+'</pre>';
-const css = declarations.join('\n')+'\n'+(await Promise.all(['base','directions','responsive'].map(key=>read(code+'/'+key+'.css')))).join('\n');
-const ui = await read(code+'/events.js');
+const styles=studio?['collection/base','studio/studio','studio/narrow']:['collection/base','collection/directions','collection/responsive'];
+const css = declarations.join('\n')+'\n'+(await Promise.all(styles.map(key=>read('preview/'+key+'.css')))).join('\n');
+const ui = await read(code+'/events.js')+(studio?'\n'+await read('preview/studio/motion.js'):'');
 new Script(ui);
 const pages = designs.map((_,i)=>page(d,i+1));
 const files = new Set(pages.flatMap(html=>[...html.matchAll(/src="(media\/[a-z0-9-]+\.webp)"/g)].map(m=>m[1])));
@@ -48,11 +52,15 @@ for (const [i,html] of pages.entries()) {
 console.log('Standalone concepts:',pages.length);
 if(process.argv.includes('--show')) {
   const covers = designs.map((_,i)=>{
-    const filename='docs/screenshots/collection/after/'+num(i+1)+'-1440-first.png';
+    const filename='docs/screenshots/'+set+'/after/'+num(i+1)+'-1440-first.png';
     const webp=execFileSync('magick',[filename,'-resize','850x','-strip','-quality','90','webp:-'],{windowsHide:true});
     return 'data:image/webp;base64,'+webp.toString('base64');
   });
-  const shell=await read(code+'/viewer.html');
+  let shell=await read(code+'/viewer.html');
+  if(studio) shell=shell.replace('runtime.design-review.v1','runtime.studio.v2')
+    .replace('10 вариантов главной страницы','10 способов показать производство')
+    .replace('В № 02 можно проследить за обработкой детали при прокрутке.', 'В каждом варианте есть фрезерование при прокрутке. Перейдите к нему через «ЧПУ в 3D».')
+    .replace('<option value="services">','<option value="cnc">ЧПУ в 3D</option><option value="services">');
   const payload=JSON.stringify({designs,assets,css,ui,pages,covers}).replaceAll('<','\\u003c');
   const html=shell.replace('/* collection */',()=>payload).replace('</body>',()=>notice+'</body>');
   // Verify the exact data carried by the portable file, including the frame documents.
@@ -70,7 +78,7 @@ if(process.argv.includes('--show')) {
     assert.equal((expanded.match(/class="shot"/g)||[]).length,3);
     assert.ok(!/(?:src|href)="https?:|downloader\.disk\.|\.xlsx|\.local\/|file:\/\//i.test(expanded));
   }
-  assert.equal(Object.keys(packed.assets).filter(k=>k.includes('stroke-')).length,41);
+  assert.equal(Object.keys(packed.assets).filter(k=>k.includes(studio?'mill-':'stroke-')).length,studio?57:41);
   await writeFile(root+'/index.html',html);
   console.log('Offline presentation ready.');
 }
