@@ -1,0 +1,126 @@
+/* Е. A compact, standalone proposal. */
+.precision {
+  --max: 1120px; --gutter: 5vw; --nav: 72px;
+  --ink: #162733; --gray: #465967; --edge: #d7e0e4;
+  --accent: #006d68; --on-accent: white; --blue: #00605d; --deep: #132931;
+  overflow-wrap: anywhere;
+}
+.precision .head-row { height: auto; min-height: var(--nav); flex-wrap: wrap; }
+.precision nav, .precision .contact-block { flex-wrap: wrap; }
+.precision .head-row > *, .precision .intro, .precision .story, .precision .contact-list { min-width: 0; }
+.precision .arrows, .precision .menu, .precision .header-contact { flex-shrink: 0; }
+.precision .contact-list a { max-width: 100%; }
+.precision .header-phone { white-space: normal; }
+.precision .wordmark { font-size: 20px; letter-spacing: -.045em; font-weight: 760; }
+.precision nav a { font-size: 14px; }
+.precision .header-phone { font-size: 15px; font-weight: 600; gap: 8px; }
+.precision .header-phone .icon { color: var(--accent); }
+.machining { background: #f0f5f6; border-bottom: 1px solid var(--edge); }
+.bench, .capabilities { display: grid; grid-template-columns: 44fr 50fr; gap: 6%; }
+.bench { align-items: center; padding-block: 36px; }
+.precision .location {
+  color: #475e6a; text-transform: none; font: 500 14px/1.5 Inter, sans-serif;
+  letter-spacing: 0; gap: 7px;
+}
+.precision .location span { width: 3px; height: 3px; border-radius: 50%; }
+.precision .location .icon { color: var(--accent); }
+.precision h1 { font-size: clamp(30px,3.35vw,40px); line-height: 1.12; font-weight: 610; letter-spacing: -.043em; margin: 15px 0; }
+.precision .lead { color: var(--gray); max-width: 44ch; font-size: 16px; letter-spacing: -.01em; line-height: 1.5; }
+.precision .actions { margin-top: 23px; gap: 22px; }
+.precision .action, .precision .inline-link { font-size: 14px; gap: 9px; font-weight: 570; min-height: 46px; }
+.precision .action { padding: 11px 18px; border-radius: 5px; }
+.precision .inline-link:hover { color: var(--accent); }
+.process { position: relative; }
+.process img { width: 100%; aspect-ratio: 1.93; border-radius: 6px; object-fit: cover; object-position: 66% center; }
+.process figcaption {
+  position: absolute; bottom: 14px; left: 16px; padding: 5px 9px; background: #0b202fdb;
+  font-size: 13px; color: white; border-radius: 3px;
+}
+.capabilities { align-items: start; }
+.precision .section { padding-block: 34px 40px; }
+.capabilities .wrap { width: 100%; }
+.capabilities .section { min-width: 0; }
+.precision .section-title { margin-bottom: 16px; min-height: 44px; }
+.precision h2, .precision .section-title h2 { font-size: 25px; letter-spacing: -.035em; font-weight: 610; line-height: 1.18; }
+.precision .service:last-child { border-bottom: 1px solid var(--edge); }
+.precision .service h3 button { font-size: 16px; line-height: 1.4; padding-block: 11px; gap: 14px; }
+.operation-icon { width: 22px; height: 22px; color: var(--accent); }
+.precision .reveal { color: #4a6370; }
+.precision .description { padding: 0 20px 14px 36px; }
+.precision .description p { font-size: 15px; }
+.precision .selection-help { margin-top: 8px; }
+.precision .text-button { margin-top: 4px; font-weight: 580; }
+.precision .gallery { background: white; }
+.precision .gallery-request { display: none; }
+.precision .arrows { gap: 6px; }
+.precision .arrows button { width: 44px; height: 44px; border-radius: 50%; border-color: #b6c4ca; }
+.precision .arrows button:hover { border-color: var(--accent); background: #f0f5f6; }
+.precision .works { gap: 14px; align-items: start; }
+.precision .work { padding: 0; background: #f2f5f6; border-radius: 5px; }
+.precision .work img { aspect-ratio: 1.08; padding: 8%; }
+.precision .work span {
+  margin-top: 0; padding-top: 10px; background: white; overflow-wrap: anywhere; hyphens: auto;
+  align-items: start; font-size: 14px; font-weight: 510; line-height: 1.4; gap: 7px;
+}
+.precision .work .icon { width: 15px; margin-top: 2px; }
+.precision .about { border-top: 1px solid var(--edge); grid-template-columns: 35fr 59fr; gap: 6%; }
+.precision .workshop img { aspect-ratio: 1.6; border-radius: 5px; }
+.precision .section-title { flex-wrap: wrap; gap: 8px; }
+.precision .story h2 { margin-bottom: 14px; }
+.precision .story p { font-size: 16px; margin-top: 10px; }
+.precision .contact-block { padding-block: 38px; }
+.precision .contact-list a { font-size: 17px; }
+.precision dialog h2 { font-size: 23px; }
+@media (min-width: 721px) and (max-width: 940px) {
+  .precision .actions { gap: 10px; }
+  .precision .action { padding-inline: 12px; }
+  .precision .head-row { gap: 8px; }
+  .precision nav { gap: 13px; }
+  .precision .header-phone { font-size: 13px; }
+  .precision .wordmark { font-size: 17px; }
+  .precision .header-phone .icon { display: none; }
+  .precision .header-phone span { display: inline; }
+  .bench { grid-template-columns: 53fr 43fr; gap: 4%; }
+  .process img { aspect-ratio: 1.25; }
+  .precision .service h3 button { font-size: 15px; }
+}
+@media (min-width: 721px) and (max-width: 1020px) {
+  .precision .workshop img { object-position: 28% center; }
+  .capabilities { grid-template-columns: 1fr; gap: 0; }
+  .precision .gallery { padding-top: 0; }
+  .precision .work img { height: 165px; padding: 10px; }
+}
+@media (max-width: 720px) {
+  .precision { --nav: 60px; --gutter: max(16px,5vw); }
+  .precision .wordmark { font-size: 18px; }
+  .precision .menu { margin-right: 0; }
+  .precision .head-row { gap: 8px; }
+  .precision .header-phone span { display: block; }
+  .bench, .capabilities, .precision .about { grid-template-columns: 1fr; gap: 0; }
+  .bench { padding-block: 24px; gap: 18px; }
+  .precision h1 { font-size: clamp(25px,7vw,32px); margin: 11px 0; }
+  .precision .actions { margin-top: 16px; gap: 8px 16px; }
+  .precision .action { padding-inline: 13px; }
+  .precision .inline-link { gap: 5px; }
+  .process img { aspect-ratio: 2.75; }
+  .process figcaption { bottom: 8px; left: 8px; font-size: 12px; }
+  .precision .section { padding-block: 24px; }
+  .precision .section-title { margin-bottom: 12px; min-height: 0; }
+  .precision h2, .precision .section-title h2 { font-size: 22px; }
+  .precision .service h3 button { padding-block: 10px; gap: 10px; font-size: 15px; }
+  .precision .description { padding-inline: 0; }
+  .precision .gallery { padding-top: 0; }
+  .precision .about { gap: 20px; }
+  .precision .gallery-request { display: flex; margin-top: 12px; }
+  .precision .workshop img { aspect-ratio: 2.1; }
+}
+@media (max-width: 620px) {
+  .precision .work img { height: 185px; padding: 12px; }
+  .precision .work span { font-size: 15px; }
+}
+@media (max-width: 370px) {
+  .precision .actions { gap: 2px; }
+  .precision .gallery .arrows { gap: 4px; }
+  .precision .section-title { gap: 6px; }
+  .precision .gallery h2 { font-size: 20px; }
+}

@@ -8,7 +8,7 @@
 
 Полный редизайн устаревшего корпоративного сайта [runtime-m.by](https://runtime-m.by): перенос в воспроизводимую локальную среду, собственная блочная тема WordPress (Full Site Editing), техническое и локальное SEO, интеграция карт, оптимизация скорости и публикация без потери позиций в поиске.
 
-> **Статус:** 🚧 в работе — см. [дорожную карту](#дорожная-карта) и [CHANGELOG](CHANGELOG.md).
+> Локальная копия развёрнута. [Текущий этап и следующий шаг](docs/progress.md) · [Рабочий процесс](docs/workflow.md) · [История изменений](CHANGELOG.md)
 
 <!-- После первого этапа сюда добавляются скриншоты «до / после»:
 | До | После |
@@ -33,7 +33,7 @@
 | Окружение | Docker Compose, WP-CLI, phpMyAdmin, Mailpit |
 | Изображения | ImageMagick, Pillow → WebP/AVIF, адаптивные `srcset` |
 | Качество | GitHub Actions (PHP lint, проверка compose), Lighthouse, Playwright |
-| Автоматизация | AI-агент Claude Code с MCP (Playwright, Windows) — см. [CLAUDE.md](CLAUDE.md) |
+| Автоматизация | Codex, Playwright, GitHub CLI, GitHub Actions — см. [AGENTS.md](AGENTS.md) |
 
 ## Структура репозитория
 
@@ -47,7 +47,8 @@
 │   ├── adr/                # архитектурные решения (ADR)
 │   ├── screenshots/        # скриншоты до/после
 │   └── progress.md         # журнал работ
-├── CLAUDE.md               # инструкции и регламент для AI-агента
+├── scripts/                # локальные проверки, сохранение этапов, управление сном
+├── AGENTS.md               # инструкции для новых сеансов Codex
 └── .github/                # CI, шаблоны issue/PR, Dependabot
 ```
 
@@ -55,14 +56,13 @@
 
 ## Быстрый старт
 
-Требуется Docker Desktop.
+Для существующего проекта см. [запуск и проверки](docs/workflow.md). Команды ниже предназначены только для **пустой** локальной установки. Для работы нужны Docker Desktop, Git, GitHub CLI и Node.js 24. Клиентские материалы в клоне отсутствуют.
 
 ```bash
 cp .env.example .env              # задать локальные пароли
 docker compose up -d
-docker compose run --rm wpcli core install \
-  --url=http://localhost:8080 --title="runtime-m (local)" \
-  --admin_user=admin --admin_password=<пароль> --admin_email=admin@site.test --skip-email
+git config --local core.hooksPath .githooks
+# Первичную установку завершает владелец в браузере на localhost:8080.
 ```
 
 | Сервис | Адрес |
@@ -77,7 +77,7 @@ WP-CLI: `docker compose run --rm wpcli <команда>`, например `plug
 
 - [x] Воспроизводимая локальная среда (Docker, WP-CLI, перехват почты)
 - [ ] Аудит старого сайта: страницы, контент, плагины, SEO, скорость
-- [ ] Перенос боевого сайта в локальную копию
+- [x] Перенос боевого сайта в локальную копию
 - [ ] Новая структура и тексты
 - [ ] Блочная тема: дизайн-система (`theme.json`), шаблоны, паттерны
 - [ ] Оптимизация изображений и производительности

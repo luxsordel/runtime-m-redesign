@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рантайм · 10 вариантов главной</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+:root{color:#17212e;background:#f1f3f5;font:16px/1.5 Inter,Arial,sans-serif;letter-spacing:-.02em}
+body,h1,h2,p{margin:0}body.viewing{overflow:hidden}
+button,a,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}button,select{cursor:pointer}
+a{text-decoration:none}button{background:none;border:0;padding:0}
+button:focus-visible,select:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #1970ff;outline-offset:3px}
+button,select,.start{border-radius:7px;min-height:42px;padding:8px 14px;font-weight:580;font-size:14px;line-height:1.35;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+button:hover,a.start:hover{background:#e8edf2}
+.primary,.primary:hover{color:white;background:#194cc8}.primary:hover{background:#123ea8}
+.container{width:min(1440px,91vw);margin:auto}
+.top,.section,.votes,.foot,.tool,.vote,.tabs,.linkbar,.naming,.results-title,.result-row,.modes{display:flex;align-items:center;gap:10px}
+.top,.section,.foot,.results-title,.result-row{justify-content:space-between}
+.top{border-bottom:1px solid #c8cfd8;padding-block:19px;flex-wrap:wrap}
+.signature{display:flex;align-items:center;gap:12px;font-weight:770;letter-spacing:-.045em;font-size:21px}
+.signature svg{width:29px;height:29px;fill:#184dc8}
+.signature span{font-weight:500;letter-spacing:-.01em;font-size:14px;color:#516073;border-left:1px solid #c8cfd8;padding-left:14px;margin-left:4px}
+.section{padding:34px 0 26px;gap:20px;align-items:end;flex-wrap:wrap}
+h1{font-size:clamp(28px,2.4vw,36px);line-height:1.2;font-weight:660;letter-spacing:-.046em}
+.section p{margin-top:9px;font-size:15px;max-width:76ch;color:#495768}
+.modes{gap:4px;background:#e1e6eb;padding:4px;border-radius:10px}
+.modes button{min-height:36px;font-size:14px}
+.modes [aria-pressed=true]{background:white;box-shadow:0 1px 3px #16283a18}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.card{background:white;border:1px solid #d5dce3;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 3px 4px #0f172a04}
+.card:hover{border-color:#aab8ca}
+.card>a{display:block;flex:1}
+.card>a:focus-visible{outline-offset:-4px}
+.card img{width:100%;aspect-ratio:1.6;display:block;border-bottom:1px solid #dfe4ea}
+.card-copy{padding:18px 20px 14px}
+.naming{gap:11px}
+.naming span{font-size:14px;font-weight:650;font-variant-numeric:tabular-nums;color:#536276;letter-spacing:.015em}
+h2{font-size:21px;font-weight:660;line-height:1.3;letter-spacing:-.037em}
+.naming b{margin-left:auto;font-size:20px;color:#344865;font-weight:500}
+.card-copy p{color:#526071;margin-top:8px;font-size:14px;line-height:1.5}
+.foot{border-top:1px solid #e6eaef;padding:7px 10px;gap:2px;flex-wrap:wrap}
+.vote{gap:2px;flex-wrap:wrap}
+.foot button{font-size:13px;font-weight:540;padding:6px 10px;min-height:39px}
+.vote [aria-pressed=true][data-rate="1"]{color:#005740;background:#d6f5ea}
+.vote [aria-pressed=true][data-rate="-1"]{color:#9e291c;background:#ffe5df}
+.foot button[data-note]{color:#355586}
+.end{margin:30px 0;padding:24px 0;border-top:1px solid #cad1d9;color:#526071;font-size:14px;max-width:100%}
+#stage{height:100dvh;display:flex;flex-direction:column;background:#ccd2d9}
+.tool{background:#182330;color:white;padding:7px 14px;gap:8px;flex-wrap:wrap}
+.tool button,.tool a,.tool select{border:1px solid #485462;background:#25323f;min-height:38px;padding:6px 11px;font-size:13px}
+.tool option{background:#182330;color:white}
+.tool button:hover,.tool a:hover,.tool button[aria-pressed=true]{background:white;color:#1b2736}
+.tool :focus-visible{outline-color:#80bcff;outline-offset:1px}
+.tool .next,.tool .prev{font-size:18px;min-width:38px}
+.tabs{gap:4px;flex-wrap:wrap}
+.tabs a{display:grid;place-items:center;min-width:36px;font-size:13px;border-radius:5px;font-weight:620;letter-spacing:.01em}
+.tabs a[aria-current=page]{background:#e6eeff;color:#113374;border-color:#e6eeff}
+#current{font-weight:650;min-width:126px}
+#choose{display:none}
+#choose,#anchor{max-width:190px}
+#tool-vote{margin-left:auto}
+#frames{display:flex;gap:3px;flex:1;min-height:0;justify-content:center}
+.pane{display:flex;flex-direction:column;width:100%;overflow:hidden}
+.pane iframe{border:0;display:block;width:100%;height:100%;background:white}
+#stage.phone .pane{max-width:390px}
+.subbar{background:#fff;display:flex;gap:8px;align-items:center;justify-content:center;padding:5px}
+.subbar select{border:1px solid #cad1d9;background:white;padding-block:4px;min-height:36px}
+.window{flex:1;overflow:hidden;min-height:0}
+.window iframe{transform-origin:top left}
+dialog{background:white;color:#162538;border:0;border-radius:14px;padding:26px;width:min(560px,94vw);max-height:90dvh}
+dialog::backdrop{background:#0d1629a8}
+dialog p{margin:15px 0;color:#516073;font-size:14px}
+dialog textarea{padding:12px;border:1px solid #aebaca;border-radius:8px;display:block;width:100%;margin-block:8px 17px;resize:vertical;font-size:16px}
+dialog .vote{margin:16px 0}
+dialog .vote button{border:1px solid #d6dde4}
+.result-row{align-items:flex-start;flex-wrap:wrap;border-top:1px solid #dbe1e6;padding:12px 0;font-size:15px}
+.result-row p{margin:0;width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+.result-row a:hover{text-decoration:underline}
+.result-row strong{font-weight:640}
+.result-row span{color:#495768}
+.result-row.yes span{color:#00634b}.result-row.no span{color:#a73524}
+#empty{padding:24px 0 36px}
+@media(min-width:1650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1340px){.tabs,#current{display:none}#choose{display:block}}
+@media(max-width:1130px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.section{align-items:start;flex-direction:column}.section p{max-width:85ch}}
+@media(max-width:930px){#pair,#anchor,#tool-vote{display:none}.tool{gap:5px}.tool .start{margin-right:auto}.section{gap:18px}.tool #choose{width:170px}.tool #mark{margin-left:auto}}
+@media(max-width:720px){.grid{grid-template-columns:1fr;gap:18px}.container{width:92vw}.section{padding:22px 0 18px}.section p{font-size:14px}.top{padding:12px 0}.signature span,#phone{display:none}.tool{padding:6px}.tool button,.tool a,.tool select{padding-inline:8px}.tool #choose{width:auto;max-width:38vw;flex:1;font-size:13px}.tool .start{margin-right:0}.tool .next,.tool .prev{min-width:34px}.tool #mark{margin:0}.foot button{font-size:13px;padding:6px 8px}.card-copy{padding:15px}.modes button{padding:7px 10px}.top button{padding:7px 10px}.signature{font-size:18px;gap:7px}dialog{padding:19px}}
+@media(max-width:430px){.tool .prev,.tool .next{display:none}.tool #choose{max-width:none}.tool #mark{font-size:12px}.modes{width:100%}.modes button{flex:1}.modes button:first-child{flex:.75}.section h1{font-size:26px}}
+</style>
+</head>
+<body>
+<main id="overview" class="container">
+  <header class="top">
+    <div class="signature"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M1 3h23a11 11 0 0 1 4 21l9 11H25L11 17h13a3 3 0 0 0 0-6H1zM1 15l8 10v10H1z"/></svg>РАНТАЙМ<span>Выбор дизайна</span></div>
+    <div class="linkbar"><button class="primary" id="results">Итоги выбора</button></div>
+  </header>
+  <div class="section"><div><h1>10 вариантов главной страницы</h1>
+    <p>Откройте макет, посмотрите услуги и примеры работ. Отметьте, что хочется сохранить или изменить. В № 02 можно проследить за обработкой детали при прокрутке.</p></div>
+    <div class="modes" role="group" aria-label="Фильтр вариантов">
+      <button data-filter="0" aria-pressed="true">Все 10</button><button data-filter="1" aria-pressed="false">Нравятся</button><button data-filter="-1" aria-pressed="false">Не подходят</button>
+    </div>
+  </div>
+  <div class="grid"></div><p id="empty" hidden>Пока нет отметок в этой группе. Выберите «Все 10» и отметьте варианты.</p>
+  <p class="end">Рабочие макеты для обсуждения. Иллюстрации и 3D-модели поясняют идею. Фотографии из цеха выделены отдельно. Итоговые тексты и знак предстоит согласовать. Отметки остаются в этом браузере, их можно скачать в разделе «Итоги выбора».</p>
+</main>
+<section id="stage" hidden aria-label="Просмотр макета">
+  <nav class="tool" aria-label="Управление просмотром">
+    <a class="start" href="#all">Все 10</a>
+    <button class="prev" aria-label="Предыдущий вариант">‹</button>
+    <div class="tabs"></div><select id="choose" aria-label="Выбрать вариант"></select>
+    <button class="next" aria-label="Следующий вариант">›</button>
+    <span id="current"></span>
+    <select id="anchor" aria-label="Перейти к разделу"><option value="top">Начало</option><option value="services">Услуги</option><option value="portfolio">Примеры работ</option><option value="workshop">Фото из цеха</option><option value="about">Оборудование</option><option value="contacts">Контакты</option></select>
+    <button id="phone" aria-pressed="false">Телефон</button><button id="pair" aria-pressed="false">Сравнить</button>
+    <div id="tool-vote"></div><button id="mark">Оценить</button>
+  </nav>
+  <div id="frames"></div>
+</section>
+<dialog id="note" aria-labelledby="name">
+  <div class="results-title"><h2 id="name"></h2><button data-close aria-label="Закрыть">✕</button></div>
+  <div id="note-vote"></div>
+  <label for="comment">Что сохранить или изменить?</label>
+  <textarea id="comment" rows="4" placeholder="Например, оставить сетку, взять цвет из № 07"></textarea>
+  <button class="primary" data-close>Готово</button>
+</dialog>
+<dialog id="summary" aria-labelledby="sum-title">
+  <div class="results-title"><h2 id="sum-title">Итоги выбора</h2><button data-close aria-label="Закрыть">✕</button></div>
+  <p id="summary-text"></p><div id="list"></div>
+  <button class="primary" id="save">Скачать заметки (.txt)</button>
+</dialog>
+<script>
+const {designs,assets,pages,css,ui,covers}=/* collection */;
+const one=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+const num=i=>String(i+1).padStart(2,'0');
+const key='runtime.design-review.v1';
+let notes=designs.map(()=>({rate:0,text:''})), saved=true;
+try{
+  const cache=JSON.parse(localStorage.getItem(key));
+  if(Array.isArray(cache)&&cache.length===10&&cache.every(x=>[-1,0,1].includes(x.rate)&&typeof x.text==='string')) notes=cache;
+}catch{saved=false}
+function persist(){
+  try{localStorage.setItem(key,JSON.stringify(notes))}catch{saved=false}
+  if(!saved) one('.end').textContent='Браузер ограничил хранение данных. Скачайте заметки через «Итоги выбора» перед закрытием файла.';
+}
+const face=document.createElement('style');
+face.textContent='@font-face{font-family:Inter;src:url("'+assets['media/Inter.woff2']+'");font-weight:100 900;font-display:swap}';
+document.head.append(face);
+let current=0,second=1,editing=0,filter=0,pair=false,phone=false,anchor='top',lastScroll=0,opened=false;
+const title=i=>num(i)+' · '+designs[i][0];
+const opts=designs.map((d,i)=>`<option value="${i}">${title(i)}</option>`).join('');
+const vote=i=>`<div class="vote" data-id="${i}" role="group" aria-label="Оценка варианта ${num(i)}">
+  <button data-rate="1" aria-pressed="false">Нравится</button><button data-rate="-1" aria-pressed="false">Не подходит</button></div>`;
+one('#choose').innerHTML=opts;
+one('.tabs').innerHTML=designs.map((d,i)=>`<a href="#${num(i)}" title="${d[0]}" aria-label="${title(i)}">${num(i)}</a>`).join('');
+one('.grid').innerHTML=designs.map(([name,desc],i)=>`<article class="card">
+  <a href="#${num(i)}">
+    <img alt="" width="850" src="${covers[i]}">
+    <div class="card-copy"><div class="naming"><span>${num(i)}</span><h2>${name}</h2><b aria-hidden="true">↗</b></div><p>${desc}</p></div>
+  </a><div class="foot">${vote(i)}<button data-note="${i}">Заметка</button></div>
+</article>`).join('');
+function update() {
+  all('.vote button').forEach(b=>b.setAttribute('aria-pressed',String(notes[+b.parentElement.dataset.id].rate===+b.dataset.rate)));
+  all('.card').forEach((c,i)=>{
+    c.hidden=!!filter&&notes[i].rate!==filter;
+    c.querySelector('[data-note]').textContent=notes[i].text?'Заметка ✓':'Заметка';
+  });
+  one('#empty').hidden=!!one('.card:not([hidden])');
+  all('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.filter===filter)));
+  one('#mark').textContent=notes[current].rate||notes[current].text?'Оценка ✓':'Оценить';
+}
+function note(i) {
+  editing=i;
+  one('#name').textContent=title(i);
+  one('#note-vote').innerHTML=vote(i);
+  one('#comment').value=notes[i].text;
+  update();
+  one('#note').showModal();
+}
+one('#comment').oninput=e=>{notes[editing].text=e.target.value;persist();update()};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b)return;
+  if(b.hasAttribute('data-rate')){
+    const n=notes[+b.parentElement.dataset.id];
+    n.rate=n.rate===+b.dataset.rate?0:+b.dataset.rate;persist();update();
+  } else if(b.hasAttribute('data-note')) note(+b.dataset.note);
+  else if(b.hasAttribute('data-close')) b.closest('dialog').close();
+  else if(b.hasAttribute('data-filter')) {filter=+b.dataset.filter;update()}
+});
+one('#mark').onclick=()=>note(current);
+function jump(frame) {
+  const doc=frame.contentDocument;
+  if(!doc)return;
+  if(anchor==='top')frame.contentWindow.scrollTo(0,0);
+  else doc.getElementById(anchor)?.scrollIntoView();
+}
+function inline(s){return s.replace(/media\/[a-zA-Z0-9-]+\.(?:webp|woff2)/g,k=>assets[k])}
+const embeddedCSS=inline(css);
+const resize=new ResizeObserver(()=>scale());
+let returnPair=null, restoreSide=-1;
+function scale(){
+  all('.window').forEach(el=>{
+    const f=el.querySelector('iframe');
+    const k=pair?Math.min(1,el.clientWidth/1360):1;
+    if(!k)return;
+    if(pair)el.parentElement.querySelector('.factor').textContent=Math.round(100*k)+' %';
+    f.style.width=100/k+'%'; f.style.height=100/k+'%'; f.style.transform='scale('+k+')';
+  });
+}
+function makeFrame(i,side){
+  const pane=document.createElement('div');pane.className='pane';
+  if(pair){
+    const row=document.createElement('div');row.className='subbar';
+    row.innerHTML=`<select aria-label="Вариант ${side?'справа':'слева'}">${opts}</select><button>Оценить</button><span class="factor"></span><button class="full">В полном размере</button>`;
+    const select=row.querySelector('select');select.value=i;
+    select.querySelectorAll('option')[side?current:second].disabled=true;
+    select.onchange=()=>{restoreSide=Number(side);if(side){second=+select.value;show()}else location.hash=num(+select.value)};
+    row.querySelector('.full').onclick=()=>{
+      returnPair=[current,second];pair=false;
+      if(i===current)show();else location.hash=num(i);
+      one('#pair').focus();
+    };
+    row.querySelector('button').onclick=()=>note(i);pane.append(row);
+  }
+  const box=document.createElement('div');box.className='window';
+  const frame=document.createElement('iframe');frame.title=title(i);
+  frame.onload=async()=>{const doc=frame.contentDocument;if(!doc)return;await doc.fonts.ready;if(frame.isConnected)jump(frame)};
+  frame.srcdoc=inline(pages[i]).replace('/* theme */',()=>embeddedCSS).replace('/* events */',()=>ui);
+  box.append(frame);pane.append(box);one('#frames').append(pane);resize.observe(box);
+}
+function show() {
+  resize.disconnect();one('#frames').replaceChildren();
+  if(innerWidth<=930)pair=false;
+  if(innerWidth<=720)phone=false;
+  if(second===current)second=(current+1)%10;
+  one('#stage').classList.toggle('phone',phone);
+  one('#phone').setAttribute('aria-pressed',String(phone));
+  one('#pair').setAttribute('aria-pressed',String(pair));
+  one('#pair').textContent=returnPair?'К паре':pair?'По одному':'Сравнить';
+  one('#choose').value=current;one('#current').textContent=designs[current][0];
+  one('#tool-vote').innerHTML=pair?'':vote(current);
+  one('#mark').hidden=pair;
+  all('.tabs a').forEach((a,i)=>i===current?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  makeFrame(current,false);
+  if(pair)makeFrame(second,true);
+  scale();update();
+  if(restoreSide!==-1)all('.subbar select')[restoreSide]?.focus();
+  restoreSide=-1;
+}
+function route(){
+  const target=Number(location.hash.slice(1))-1;
+  const valid=Number.isInteger(target)&&target>=0&&target<10;
+  if(valid&&!opened)lastScroll=scrollY;
+  one('#stage').hidden=!valid;
+  one('#overview').hidden=valid;
+  document.body.classList.toggle('viewing',valid);
+  if(valid){
+    current=target;show();
+    if(!opened)one('.start').focus({preventScroll:true});
+  }else{
+    resize.disconnect();one('#frames').replaceChildren();pair=false;returnPair=null;anchor='top';one('#anchor').value='top';update();
+    if(opened){
+      scrollTo(0,lastScroll);
+      const link=one('.grid a[href="#'+num(current)+'"]');
+      if(link?.getClientRects().length)link.focus({preventScroll:true});else one('#results').focus();
+    }
+  }
+  opened=valid;
+}
+one('#choose').onchange=e=>location.hash=num(+e.target.value);
+one('.prev').onclick=()=>location.hash=num((current+9)%10);
+one('.next').onclick=()=>location.hash=num((current+1)%10);
+one('#phone').onclick=()=>{phone=!phone;pair=false;show()};
+one('#pair').onclick=()=>{
+  if(returnPair){
+    const [left,right]=returnPair;
+    returnPair=null;phone=false;pair=true;second=right;
+    restoreSide=left===current?0:1;
+    if(left===current)show();else location.hash=num(left);
+    return;
+  }
+  pair=!pair;phone=false;
+  if(pair){const match=notes.findIndex((n,i)=>n.rate===1&&i!==current);second=match<0?(current+1)%10:match}
+  show();
+};
+one('#anchor').onchange=e=>{anchor=e.target.value;all('iframe').forEach(jump)};
+window.addEventListener('hashchange',route);
+window.addEventListener('resize',()=>{if(opened&&((innerWidth<=930&&pair)||(innerWidth<=720&&phone)))show()});
+const label=n=>n.rate===1?'Нравится':n.rate===-1?'Не подходит':'Без оценки';
+one('#results').onclick=()=>{
+  const list=one('#list');list.replaceChildren();
+  const lines=['Рантайм · Выбор дизайна',''];
+  notes.forEach((n,i)=>{
+    if(!n.rate&&!n.text.trim())return;
+    const row=document.createElement('div');row.className='result-row '+(n.rate===1?'yes':n.rate===-1?'no':'');
+    row.innerHTML=`<strong><a href="#${num(i)}">${title(i)}</a></strong><span>${label(n)}</span>`;
+    row.querySelector('a').onclick=()=>one('#summary').close();
+    if(n.text){const text=document.createElement('p');text.textContent=n.text;row.append(text)}
+    list.append(row);lines.push(title(i)+' — '+label(n),n.text,'');
+  });
+  const marked=list.childElementCount;
+  one('#summary-text').textContent=marked?'Сохраните файл с оценками и комментариями, чтобы передать его дизайнеру.':'Выберите понравившиеся варианты или добавьте заметку. Здесь появятся результаты.';
+  one('#save').hidden=!marked;
+  one('#save').onclick=()=>{
+    const a=document.createElement('a');a.download='Рантайм — выбор дизайна.txt';
+    a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/plain;charset=utf-8'}));a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  };
+  one('#summary').showModal();
+};
+route();persist();
+</script>
+</body>
+</html>

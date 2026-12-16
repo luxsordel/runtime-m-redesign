@@ -1,0 +1,155 @@
+<style>
+  body.viewing { overflow: hidden; }
+  body.viewing .overview { display: none; }
+  .review { position: fixed; inset: 0; display: flex; flex-direction: column; background: #d7dce2; }
+  .bar, .tabs, .tools, .bar a, .bar button { display: flex; align-items: center; }
+  .bar { background: #fff; border-bottom: 1px solid #d5dce2; justify-content: space-between;
+    gap: 12px; padding: 8px 1.5vw; font-size: 14px; font-weight: 550; }
+  .bar a, .bar button, .bar select { min-height: 40px; padding: 0 12px; border-radius: 5px; white-space: nowrap; gap: 7px; }
+  .tabs { gap: 4px; }
+  .tabs a { min-width: 40px; justify-content: center; }
+  .tabs b { font-size: 15px; }
+  .bar a:hover, .bar button:hover { background: #e7ecf2; }
+  .tools { gap: 10px; }
+  .tools select, .tools button { color: #172432; font: inherit; background: white; border: 1px solid #c8cfd8; cursor: pointer; }
+  .bar a[aria-current], .bar button[aria-pressed=true] { background: #182637; color: white; }
+  .stage { display: grid; place-items: center; grid-template-rows: minmax(0,1fr); flex: 1; min-height: 0; }
+  iframe { display: block; width: 100%; height: 100%; border: 0; background: white; }
+  .compact iframe { width: min(390px,100%); height: min(844px,100%); box-shadow: 0 8px 35px #0e2a4926; }
+  @media (max-width: 1260px) { .tabs span { display: none; } }
+  @media (max-width: 770px) {
+    .bar { gap: 4px; padding: 5px 8px; }
+    .tools button span, .back span { display: none; }
+    .bar a, .bar button { padding: 0 10px; }
+    .bar select { max-width: 135px; font-size: 13px; padding: 0 3px; }
+  }
+  @media (max-width: 520px) {
+    .tools button { display: none; }
+    .bar { padding: 5px; }
+    .tabs { gap: 1px; }
+    .tabs a { padding: 0; min-width: clamp(32px,10.5vw,44px); }
+    .bar select { max-width: calc(44vw - 46px); }
+    .back { justify-content: center; }
+  }
+</style>
+<section hidden class="review" aria-label="Просмотр главной">
+  <div class="bar">
+    <a class="back" href="#compare" aria-label="Все варианты">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
+        <path d="M1 1h7v7H1zm9 0h7v7h-7zM1 10h7v7H1zm9 0h7v7h-7z"/>
+      </svg><span>Все варианты</span>
+    </a>
+    <div class="tabs" role="group" aria-label="Варианты дизайна"><!-- tabs --></div>
+    <div class="tools">
+      <select aria-label="Сравнить раздел">
+        <option value="top">Начало</option>
+        <option value="services">Услуги</option>
+        <option value="portfolio">Портфолио</option>
+        <option value="about">О компании</option>
+        <option value="contacts">Контакты</option>
+      </select>
+      <button type="button" aria-pressed="false" aria-label="Телефон">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="4" y="1" width="10" height="16" rx="1.5"/><path d="M8 14.5h2"/>
+        </svg><span>Телефон</span>
+      </button>
+    </div>
+  </div>
+  <div class="stage"><iframe title="Макет главной страницы"></iframe></div>
+</section>
+<script>
+  const { pages, files, ui } = /* payload */;
+  const review = document.querySelector('.review');
+  const frame = document.querySelector('iframe');
+  const mobile = document.querySelector('.tools button');
+  const section = document.querySelector('.tools select');
+  const tabs = [...document.querySelectorAll('[data-tab]')];
+  const css = document.querySelector('style').textContent;
+  let overviewY = 0;
+
+  function jump() {
+    frame.contentDocument?.getElementById(section.value)?.scrollIntoView({block:'start', behavior:'instant'});
+  }
+  section.addEventListener('change', jump);
+  frame.addEventListener('load', async () => {
+    const doc = frame.contentDocument;
+    if (!doc?.querySelector('#theme')) return;
+    doc.querySelector('#theme').textContent = css;
+    for (const root of [doc, doc.querySelector('template').content]) {
+      for (const img of root.querySelectorAll('[data-file]')) {
+        img.src = files[img.dataset.file];
+        img.removeAttribute('data-file');
+      }
+    }
+    const script = doc.createElement('script');
+    script.textContent = ui;
+    doc.body.append(script);
+    doc.addEventListener('click', event => {
+      const link = event.target.closest('a');
+      if (!link) return;
+      const to = link.getAttribute('href');
+      if (to === 'index.html') {
+        event.preventDefault();
+        location.hash = 'compare';
+      } else if (to.startsWith('#')) {
+        event.preventDefault();
+        const target = doc.getElementById(to.slice(1));
+        if (target.id === 'main') target.focus({preventScroll:true});
+        section.value = target.id === 'main' ? 'top' : target.id;
+        target.scrollIntoView({block:'start'});
+      }
+    });
+    await doc.fonts.ready;
+    if (frame.contentDocument !== doc) return;
+    jump();
+    // Track the closest section when the visitor scrolls manually.
+    const areas = [...section.options].map(opt => doc.getElementById(opt.value));
+    doc.addEventListener('scroll', () => {
+      const bottom = doc.documentElement.scrollHeight - doc.documentElement.scrollTop - frame.clientHeight;
+      const current = areas.filter(el => el.getBoundingClientRect().top <= 60)
+        .sort((a,b) => b.getBoundingClientRect().top - a.getBoundingClientRect().top)[0];
+      if (bottom < 2 && section.value === 'about' && doc.getElementById('about').getBoundingClientRect().top >= -2) return;
+      if (bottom < 2) section.value = 'contacts';
+      else if (current) section.value = current.id;
+    }, {passive:true});
+  });
+  function render() {
+    const current = /^#([a-e])(-mobile)?$/.exec(location.hash);
+    const previous = frame.dataset.variant;
+    if (current && !previous) overviewY = window.scrollY;
+    document.body.classList.toggle('viewing', !!current);
+    review.hidden = !current;
+    if (!current) {
+      frame.removeAttribute('srcdoc');
+      frame.removeAttribute('data-variant');
+      section.value = 'top';
+      if (previous) {
+        document.querySelector('[data-key="' + previous + '"]').focus({preventScroll:true});
+        window.scrollTo({top:overviewY,behavior:'instant'});
+      }
+      return;
+    }
+    const [, key, small] = current;
+    review.classList.toggle('compact', !!small);
+    mobile.setAttribute('aria-pressed', String(!!small));
+    tabs.forEach(tab => {
+      tab.href = '#' + tab.dataset.tab + (small || '');
+      if (tab.dataset.tab === key) {
+        tab.setAttribute('aria-current', 'page');
+        frame.title = tab.getAttribute('aria-label');
+        if (!previous) tab.focus({preventScroll:true});
+      } else tab.removeAttribute('aria-current');
+    });
+    if (previous !== key) {
+      frame.dataset.variant = key;
+      frame.srcdoc = pages[key];
+    } else {
+      requestAnimationFrame(jump);
+    }
+  }
+  mobile.addEventListener('click', () => {
+    location.hash = frame.dataset.variant + (review.classList.contains('compact') ? '' : '-mobile');
+  });
+  window.addEventListener('hashchange', render);
+  render();
+</script>

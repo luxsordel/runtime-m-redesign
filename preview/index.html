@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Пять вариантов главной страницы</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    :root, body { background: #edf0f3; color: #141a22; font-family: Inter, Arial, sans-serif; }
+    .overview { width: min(94%, 1590px, max(1060px, 162vh)); margin: auto; padding: 3.5vh 0; }
+    .choices { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(18px,2vw,34px); }
+    .cover-title { padding: clamp(16px,2.4vw,47px) 5% 2px 0; }
+    .cover-title .eyebrow { color: #4a596d; display: flex; align-items: center; gap: 12px; }
+    .cover-title .eyebrow::before { content: ""; width: 30px; height: 2px; background: #2652cf; }
+    .cover-title h1 { font-size: clamp(37px,min(3.75vw,6.6vh),66px); font-weight: 580; letter-spacing: -.065em; margin: .52em 0; }
+    .cover-title p:last-child { color: #445166; max-width: 35ch; font-size: clamp(15px,1.15vw,19px); line-height: 1.5; }
+    .choice { background: white; border-radius: 7px; overflow: hidden; box-shadow: 0 2px 5px #132a4110; transition: transform .18s, box-shadow .18s; }
+    .choice:hover { transform: translateY(-3px); box-shadow: 0 8px 26px #15273c26; }
+    .choice img { width: 100%; aspect-ratio: 1.6; border-bottom: 1px solid #e1e4e9; }
+    .choice div { padding: 15px 19px 17px; }
+    .choice h2 { display: flex; align-items: center; gap: 10px; font-size: clamp(17px,1.35vw,23px); font-weight: 610; letter-spacing: -.035em; }
+    .choice h2::after { content: "↗"; margin-left: auto; font-size: 1.08em; }
+    .choice b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 4px; background: #192330; color: white; font-size: 15px; }
+    .choice p, .notes { font-size: clamp(13px,.98vw,16px); line-height: 1.45; color: #49576b; }
+    .choice p { margin-top: 7px; }
+    .notes { margin-top: 24px; }
+    @media (max-width: 1000px) {
+      .choices { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .cover-title { padding-top: 10px; }
+    }
+    @media (max-width: 640px) {
+      .choices { grid-template-columns: 1fr; gap: 22px; }
+      .overview { width: 90%; }
+      .cover-title p:last-child { max-width: none; }
+      .cover-title { padding: 0; }
+      .cover-title h1 { font-size: 38px; margin-block: 15px; }
+      .choice div { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="overview">
+    <div class="choices">
+      <div class="cover-title">
+        <p class="eyebrow">Дизайн сайта · ЧПУ</p>
+        <h1>Пять вариантов<br>главной</h1>
+        <p>Откройте любой макет. Сравните первые экраны, услуги и примеры работ.</p>
+      </div>
+      <!-- choices -->
+    </div>
+    <p class="notes">Макеты для обсуждения. Тексты и обозначения предварительные. Отправка заявок отключена.</p>
+  </main>
+</body>
+</html>
